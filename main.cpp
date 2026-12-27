@@ -805,11 +805,15 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
         case WM_COMMAND: {
-            int id = LOWORD(wParam);
-            if (reinterpret_cast<HWND>(lParam) == g_edit && HIWORD(wParam) == EN_CHANGE) {
-                RequestRefresh();
+            // Notifications from the edit control (EN_SETFOCUS, EN_KILLFOCUS,
+            // EN_UPDATE, ...) must not fall through to the SetFocus below:
+            // yanking focus back to the edit control while it is losing
+            // focus, or while the IME is activating, breaks IME input.
+            if (reinterpret_cast<HWND>(lParam) == g_edit) {
+                if (HIWORD(wParam) == EN_CHANGE) RequestRefresh();
                 return 0;
             }
+            int id = LOWORD(wParam);
             switch (id) {
                 case ID_FILE_NEW: NewFile(); break;
                 case ID_FILE_OPEN: OpenDialog(); break;
@@ -845,7 +849,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.6\n\n" S_ABOUT1
+                                L"Bruskey 0.2.7\n\n" S_ABOUT1
                                 S_ABOUT2
                                 S_ABOUT3,
                                 kAppName, MB_OK | MB_ICONINFORMATION);
