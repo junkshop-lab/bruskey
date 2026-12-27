@@ -179,6 +179,19 @@ wchar_t g_findText[256] = L"";
 wchar_t g_replaceText[256] = L"";
 HWND g_findDlg = nullptr;
 
+// Title/status refreshes are deferred out of key, click and EN_CHANGE
+// handling, and held while an IME composition is in progress, so they
+// never run in the middle of IME processing.
+constexpr UINT kMsgRefresh = WM_APP + 1;
+bool g_refreshPending = false;
+bool g_composing = false;
+
+void RequestRefresh() {
+    if (!g_hwnd || g_refreshPending) return;
+    g_refreshPending = true;
+    PostMessageW(g_hwnd, kMsgRefresh, 0, 0);
+}
+
 bool GetEditText(WBuf& out) {
     int len = GetWindowTextLengthW(g_edit);
     if (!out.Reserve(static_cast<size_t>(len) + 1)) return false;
@@ -210,6 +223,9 @@ void UpdateTitle() {
     wchar_t title[MAX_PATH + 32];
     wsprintfW(title, L"%s%s - %s", IsModified() ? L"* " : L"",
               g_path[0] ? BaseName(g_path) : S_UNTITLED, kAppName);
+    static wchar_t lastTitle[MAX_PATH + 32] = L"";
+    if (lstrcmpW(title, lastTitle) == 0) return;
+    lstrcpyW(lastTitle, title);
     SetWindowTextW(g_hwnd, title);
 }
 
@@ -219,14 +235,19 @@ void UpdateStatus() {
                  reinterpret_cast<LPARAM>(&selEnd));
     int line = static_cast<int>(SendMessageW(g_edit, EM_LINEFROMCHAR, selStart, 0));
     int lineStart = static_cast<int>(SendMessageW(g_edit, EM_LINEINDEX, line, 0));
-    wchar_t buf[128];
-    wsprintfW(buf, S_LINE_COL, line + 1, static_cast<int>(selStart) - lineStart + 1);
-    SendMessageW(g_status, SB_SETTEXTW, 0, reinterpret_cast<LPARAM>(buf));
-    SendMessageW(g_status, SB_SETTEXTW, 1, reinterpret_cast<LPARAM>(EncodingName(g_encoding)));
-    SendMessageW(g_status, SB_SETTEXTW, 2,
-                 reinterpret_cast<LPARAM>(g_newline == NL_CRLF ? L"CRLF" : L"LF"));
-    wsprintfW(buf, S_CHARS, GetWindowTextLengthW(g_edit));
-    SendMessageW(g_status, SB_SETTEXTW, 3, reinterpret_cast<LPARAM>(buf));
+    wchar_t parts[4][128];
+    wsprintfW(parts[0], S_LINE_COL, line + 1,
+              static_cast<int>(selStart) - lineStart + 1);
+    lstrcpyW(parts[1], EncodingName(g_encoding));
+    lstrcpyW(parts[2], g_newline == NL_CRLF ? L"CRLF" : L"LF");
+    wsprintfW(parts[3], S_CHARS, GetWindowTextLengthW(g_edit));
+    static wchar_t lastParts[4][128] = {};
+    for (int i = 0; i < 4; ++i) {
+        if (lstrcmpW(parts[i], lastParts[i]) == 0) continue;
+        lstrcpyW(lastParts[i], parts[i]);
+        SendMessageW(g_status, SB_SETTEXTW, i,
+                     reinterpret_cast<LPARAM>(parts[i]));
+    }
 }
 
 bool IsValidUtf8(const char* s, size_t n) {
@@ -634,13 +655,22 @@ void ShowFindDialog(bool replace) {
 
 LRESULT CALLBACK EditSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam,
                                   UINT_PTR, DWORD_PTR) {
+    if (msg == WM_IME_STARTCOMPOSITION) g_composing = true;
     LRESULT r = DefSubclassProc(hwnd, msg, wParam, lParam);
-    if (msg == WM_KEYUP || msg == WM_LBUTTONUP || msg == WM_SETFOCUS)
-        UpdateStatus();
+    if (msg == WM_IME_ENDCOMPOSITION) {
+        g_composing = false;
+        if (g_refreshPending) {
+            g_refreshPending = false;
+            RequestRefresh();
+        }
+    } else if (msg == WM_KEYUP || msg == WM_LBUTTONUP || msg == WM_SETFOCUS) {
+        RequestRefresh();
+    }
     return r;
 }
 
 HWND CreateEdit(HWND parent) {
+    g_composing = false;
     DWORD style = WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL |
                   ES_WANTRETURN | ES_NOHIDESEL;
     if (!g_wrap) style |= WS_HSCROLL | ES_AUTOHSCROLL;
@@ -729,6 +759,16 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         return 0;
     }
     switch (msg) {
+        case kMsgRefresh:
+            g_refreshPending = false;
+            if (g_composing) {
+                // Held until WM_IME_ENDCOMPOSITION re-posts it.
+                g_refreshPending = true;
+            } else {
+                UpdateTitle();
+                UpdateStatus();
+            }
+            return 0;
         case WM_CREATE: {
             g_hwnd = hwnd;
             HICON icon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
@@ -767,8 +807,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case WM_COMMAND: {
             int id = LOWORD(wParam);
             if (reinterpret_cast<HWND>(lParam) == g_edit && HIWORD(wParam) == EN_CHANGE) {
-                UpdateTitle();
-                UpdateStatus();
+                RequestRefresh();
                 return 0;
             }
             switch (id) {
@@ -806,7 +845,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.5\n\n" S_ABOUT1
+                                L"Bruskey 0.2.6\n\n" S_ABOUT1
                                 S_ABOUT2
                                 S_ABOUT3,
                                 kAppName, MB_OK | MB_ICONINFORMATION);

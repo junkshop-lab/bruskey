@@ -23,7 +23,8 @@ Built with GitHub Actions on Windows (MSVC). Pushes produce a `Bruskey.exe`
 artifact. To build locally with the MSVC developer prompt:
 
 ```
-cl /O1 /EHs-c- /GR- /GS- /Gy /std:c++17 /DUNICODE /D_UNICODE /utf-8 main.cpp /Fe:Bruskey.exe /link /SUBSYSTEM:WINDOWS /ENTRY:BruskeyEntry /NODEFAULTLIB /OPT:REF /OPT:ICF kernel32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib shell32.lib advapi32.lib
+rc bruskey.rc
+cl /O1 /EHs-c- /GR- /GS- /Gy /std:c++17 /DUNICODE /D_UNICODE /utf-8 main.cpp bruskey.res /Fe:Bruskey.exe /link /SUBSYSTEM:WINDOWS /ENTRY:BruskeyEntry /NODEFAULTLIB /OPT:REF /OPT:ICF kernel32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib shell32.lib advapi32.lib
 ```
 
 ## License

@@ -1,1 +1,4 @@
 1 ICON "bruskey.ico"
+/* 24 = RT_MANIFEST. The manifest selects the Common Controls 6 EDIT
+   control instead of the legacy USER32 one, for IME compatibility. */
+1 24 "bruskey.manifest"
