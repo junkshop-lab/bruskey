@@ -728,7 +728,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.3\n\n素っ気ないテキストエディタ。\n"
+                                L"Bruskey 0.2.4\n\n素っ気ないテキストエディタ。\n"
                                 L"タブなし、セッション復元なし、AIなし。\n"
                                 L"開いて、書いて、保存する。それだけです。",
                                 kAppName, MB_OK | MB_ICONINFORMATION);
