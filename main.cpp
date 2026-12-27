@@ -9,8 +9,11 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <cstring>
+#include <cwctype>
 
 #pragma comment(lib, "user32.lib")
+#pragma comment(lib, "gdi32.lib")
 #pragma comment(lib, "comdlg32.lib")
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "shell32.lib")
