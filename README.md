@@ -1,7 +1,12 @@
+![Bruskey](bruskey-logo.png)
+
 # Bruskey
 
-A plain, light text editor for Windows. No tabs, no session restore, no AI,
-no telemetry. It opens, you write, you save. That is all.
+A brusque text editor for Windows. Recent Notepad has grown tabs, session
+restore, and menus that ask questions when you only want to paste. Bruskey
+does none of that. It opens instantly, you write, you save. That is all.
+The whole program is a single executable under 100 KB, and more than half
+of that is the icon.
 
 - Native Win32 (C++), a single executable under 100 KB (no C runtime, no STL)
 - Opens and saves UTF-8, UTF-8 with BOM, UTF-16 LE, and Shift_JIS
@@ -27,8 +32,10 @@ MIT. Free to use, no warranty.
 
 # Bruskey（日本語）
 
-Windows用の、素っ気ないテキストエディタ。タブなし、セッション復元なし、
-AIなし。開いて、書いて、保存する。それだけです。
+Windows用の、素っ気ないテキストエディタ。最近のメモ帳はタブやセッション
+復元が付き、貼り付けるだけなのに大げさなメニューが出ます。Bruskeyは
+そういうことをしません。すぐ開いて、書いて、保存する。それだけです。
+プログラム全体で100KB以下の単体exeで、その半分以上はアイコンです。
 
 - Win32ネイティブ（C++）の100KB以下の単体exe（Cランタイム・STLなし）
 - UTF-8／UTF-8（BOM付き）／UTF-16 LE／Shift_JISの読み書き
