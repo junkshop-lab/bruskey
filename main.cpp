@@ -769,7 +769,6 @@ int Run() {
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     wc.lpszClassName = kClassName;
     wc.hIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
-    wc.hIconSm = wc.hIcon;
     RegisterClassW(&wc);
 
     HWND hwnd = CreateWindowExW(0, kClassName, kAppName,
