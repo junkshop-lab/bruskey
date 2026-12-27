@@ -1,4 +1,4 @@
-# Sokkey
+# Bruskey
 
 A plain, light text editor for Windows. No tabs, no session restore, no AI,
 no telemetry. It opens, you write, you save. That is all.
@@ -12,11 +12,11 @@ no telemetry. It opens, you write, you save. That is all.
 
 ## Build
 
-Built with GitHub Actions on Windows (MSVC). Pushes produce a `Sokkey.exe`
+Built with GitHub Actions on Windows (MSVC). Pushes produce a `Bruskey.exe`
 artifact. To build locally with the MSVC developer prompt:
 
 ```
-cl /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE main.cpp /Fe:Sokkey.exe /link /SUBSYSTEM:WINDOWS
+cl /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE main.cpp /Fe:Bruskey.exe /link /SUBSYSTEM:WINDOWS
 ```
 
 ## License
@@ -25,7 +25,7 @@ MIT. Free to use, no warranty.
 
 ---
 
-# Sokkey（日本語）
+# Bruskey（日本語）
 
 Windows用の、素っ気ないテキストエディタ。タブなし、セッション復元なし、
 AIなし。開いて、書いて、保存する。それだけです。

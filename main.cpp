@@ -1,4 +1,4 @@
-// Sokkey - a plain, light text editor for Windows.
+// Bruskey - a plain, light text editor for Windows.
 // No tabs, no session restore, no AI, no telemetry. It just opens, edits, saves.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -21,9 +21,9 @@
 
 namespace {
 
-constexpr wchar_t kClassName[] = L"SokkeyMainWindow";
-constexpr wchar_t kAppName[] = L"Sokkey";
-constexpr wchar_t kRegKey[] = L"Software\\junkshop-lab\\Sokkey";
+constexpr wchar_t kClassName[] = L"BruskeyMainWindow";
+constexpr wchar_t kAppName[] = L"Bruskey";
+constexpr wchar_t kRegKey[] = L"Software\\junkshop-lab\\Bruskey";
 
 enum MenuId {
     ID_FILE_NEW = 1001, ID_FILE_OPEN, ID_FILE_SAVE, ID_FILE_SAVE_AS, ID_FILE_EXIT,
@@ -547,7 +547,7 @@ HMENU BuildMenu() {
     AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(format), L"書式(&O)");
 
     HMENU help = CreatePopupMenu();
-    AppendMenuW(help, MF_STRING, ID_HELP_ABOUT, L"Sokkey について(&A)");
+    AppendMenuW(help, MF_STRING, ID_HELP_ABOUT, L"Bruskey について(&A)");
     AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(help), L"ヘルプ(&H)");
     return menu;
 }
@@ -637,7 +637,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Sokkey 0.1.0\n\n素っ気ないテキストエディタ。\n"
+                                L"Bruskey 0.1.1\n\n素っ気ないテキストエディタ。\n"
                                 L"タブなし、セッション復元なし、AIなし。\n"
                                 L"開いて、書いて、保存する。それだけです。",
                                 kAppName, MB_OK | MB_ICONINFORMATION);

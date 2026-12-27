@@ -15,15 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
-      - name: Build Sokkey.exe
-        run: cl /nologo /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE /utf-8 main.cpp /Fe:Sokkey.exe /link /SUBSYSTEM:WINDOWS
+      - name: Build Bruskey.exe
+        run: cl /nologo /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE /utf-8 main.cpp /Fe:Bruskey.exe /link /SUBSYSTEM:WINDOWS
       - uses: actions/upload-artifact@v4
         with:
-          name: Sokkey
-          path: Sokkey.exe
+          name: Bruskey
+          path: Bruskey.exe
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: Sokkey.exe
+          files: Bruskey.exe
           generate_release_notes: true
