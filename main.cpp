@@ -36,6 +36,84 @@ extern "C" void* __cdecl memmove(void* dst, const void* src, size_t n) {
     return dst;
 }
 
+// UI language is chosen at build time: define BRUSKEY_JA for Japanese,
+// otherwise English. Two executables are built from this one source.
+#ifdef BRUSKEY_JA
+#define S_UNTITLED L"無題"
+#define S_LINE_COL L"行 %d、列 %d"
+#define S_CHARS L"%d 文字"
+#define S_SAVE_CHANGES L"%s への変更を保存しますか？"
+#define S_CANNOT_OPEN L"ファイルを開けませんでした。"
+#define S_CANNOT_READ L"ファイルを読み込めませんでした。"
+#define S_SJIS_LINE1 L"Shift_JISで表せない文字が含まれているため保存できません。\n"
+#define S_SJIS_LINE2 L"「名前を付けて保存」でUTF-8のファイルとして保存してください。"
+#define S_CANNOT_WRITE L"ファイルに書き込めませんでした。"
+#define S_FILTER L"テキストファイル (*.txt)\0*.txt\0すべてのファイル (*.*)\0*.*\0"
+#define S_NOT_FOUND L"見つかりませんでした。"
+#define S_REPLACED L"%d 件置換しました。"
+#define S_NEW L"新規(&N)\tCtrl+N"
+#define S_OPEN L"開く(&O)...\tCtrl+O"
+#define S_SAVE L"上書き保存(&S)\tCtrl+S"
+#define S_SAVE_AS L"名前を付けて保存(&A)..."
+#define S_EXIT L"終了(&X)"
+#define S_FILE L"ファイル(&F)"
+#define S_UNDO L"元に戻す(&U)\tCtrl+Z"
+#define S_CUT L"切り取り(&T)\tCtrl+X"
+#define S_COPY L"コピー(&C)\tCtrl+C"
+#define S_PASTE L"貼り付け(&P)\tCtrl+V"
+#define S_DELETE L"削除(&L)\tDel"
+#define S_FIND L"検索(&F)...\tCtrl+F"
+#define S_FIND_NEXT L"次を検索(&N)\tF3"
+#define S_REPLACE L"置換(&R)...\tCtrl+H"
+#define S_SELECT_ALL L"すべて選択(&A)\tCtrl+A"
+#define S_EDIT L"編集(&E)"
+#define S_WRAP L"右端で折り返す(&W)"
+#define S_FONT L"フォント(&F)..."
+#define S_FORMAT L"書式(&O)"
+#define S_ABOUT_MENU L"Bruskey について(&A)"
+#define S_HELP L"ヘルプ(&H)"
+#define S_ABOUT1 L"素っ気ないテキストエディタ。\n"
+#define S_ABOUT2 L"タブなし、セッション復元なし、AIなし。\n"
+#define S_ABOUT3 L"開いて、書いて、保存する。それだけです。"
+#else
+#define S_UNTITLED L"Untitled"
+#define S_LINE_COL L"Line %d, Column %d"
+#define S_CHARS L"%d characters"
+#define S_SAVE_CHANGES L"Save changes to %s?"
+#define S_CANNOT_OPEN L"Could not open the file."
+#define S_CANNOT_READ L"Could not read the file."
+#define S_SJIS_LINE1 L"The text contains characters that cannot be represented in Shift_JIS.\n"
+#define S_SJIS_LINE2 L"Use Save As to save it as a UTF-8 file."
+#define S_CANNOT_WRITE L"Could not write to the file."
+#define S_FILTER L"Text files (*.txt)\0*.txt\0All files (*.*)\0*.*\0"
+#define S_NOT_FOUND L"Not found."
+#define S_REPLACED L"Replaced %d occurrence(s)."
+#define S_NEW L"New(&N)\tCtrl+N"
+#define S_OPEN L"Open(&O)...\tCtrl+O"
+#define S_SAVE L"Save(&S)\tCtrl+S"
+#define S_SAVE_AS L"Save As(&A)..."
+#define S_EXIT L"Exit(&X)"
+#define S_FILE L"File(&F)"
+#define S_UNDO L"Undo(&U)\tCtrl+Z"
+#define S_CUT L"Cut(&T)\tCtrl+X"
+#define S_COPY L"Copy(&C)\tCtrl+C"
+#define S_PASTE L"Paste(&P)\tCtrl+V"
+#define S_DELETE L"Delete(&L)\tDel"
+#define S_FIND L"Find(&F)...\tCtrl+F"
+#define S_FIND_NEXT L"Find Next(&N)\tF3"
+#define S_REPLACE L"Replace(&R)...\tCtrl+H"
+#define S_SELECT_ALL L"Select All(&A)\tCtrl+A"
+#define S_EDIT L"Edit(&E)"
+#define S_WRAP L"Word Wrap(&W)"
+#define S_FONT L"Font(&F)..."
+#define S_FORMAT L"Format(&O)"
+#define S_ABOUT_MENU L"About Bruskey(&A)"
+#define S_HELP L"Help(&H)"
+#define S_ABOUT1 L"A brusque text editor.\n"
+#define S_ABOUT2 L"No tabs, no session restore, no AI.\n"
+#define S_ABOUT3 L"It opens, you write, you save. That is all."
+#endif
+
 namespace {
 
 constexpr wchar_t kClassName[] = L"BruskeyMainWindow";
@@ -131,7 +209,7 @@ const wchar_t* BaseName(const wchar_t* path) {
 void UpdateTitle() {
     wchar_t title[MAX_PATH + 32];
     wsprintfW(title, L"%s%s - %s", IsModified() ? L"* " : L"",
-              g_path[0] ? BaseName(g_path) : L"無題", kAppName);
+              g_path[0] ? BaseName(g_path) : S_UNTITLED, kAppName);
     SetWindowTextW(g_hwnd, title);
 }
 
@@ -142,12 +220,12 @@ void UpdateStatus() {
     int line = static_cast<int>(SendMessageW(g_edit, EM_LINEFROMCHAR, selStart, 0));
     int lineStart = static_cast<int>(SendMessageW(g_edit, EM_LINEINDEX, line, 0));
     wchar_t buf[128];
-    wsprintfW(buf, L"行 %d、列 %d", line + 1, static_cast<int>(selStart) - lineStart + 1);
+    wsprintfW(buf, S_LINE_COL, line + 1, static_cast<int>(selStart) - lineStart + 1);
     SendMessageW(g_status, SB_SETTEXTW, 0, reinterpret_cast<LPARAM>(buf));
     SendMessageW(g_status, SB_SETTEXTW, 1, reinterpret_cast<LPARAM>(EncodingName(g_encoding)));
     SendMessageW(g_status, SB_SETTEXTW, 2,
                  reinterpret_cast<LPARAM>(g_newline == NL_CRLF ? L"CRLF" : L"LF"));
-    wsprintfW(buf, L"%d 文字", GetWindowTextLengthW(g_edit));
+    wsprintfW(buf, S_CHARS, GetWindowTextLengthW(g_edit));
     SendMessageW(g_status, SB_SETTEXTW, 3, reinterpret_cast<LPARAM>(buf));
 }
 
@@ -289,7 +367,7 @@ bool SaveFile(bool saveAs);
 bool ConfirmDiscard() {
     if (!IsModified()) return true;
     wchar_t msg[MAX_PATH + 64];
-    wsprintfW(msg, L"%s への変更を保存しますか？", g_path[0] ? g_path : L"無題");
+    wsprintfW(msg, S_SAVE_CHANGES, g_path[0] ? g_path : S_UNTITLED);
     int r = MessageBoxW(g_hwnd, msg, kAppName, MB_YESNOCANCEL | MB_ICONQUESTION);
     if (r == IDCANCEL) return false;
     if (r == IDYES) return SaveFile(false);
@@ -300,7 +378,7 @@ bool LoadFile(const wchar_t* path) {
     HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr,
                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) {
-        MessageBoxW(g_hwnd, L"ファイルを開けませんでした。", kAppName, MB_OK | MB_ICONERROR);
+        MessageBoxW(g_hwnd, S_CANNOT_OPEN, kAppName, MB_OK | MB_ICONERROR);
         return false;
     }
     LARGE_INTEGER size{};
@@ -315,7 +393,7 @@ bool LoadFile(const wchar_t* path) {
     CloseHandle(h);
     if (!ok) {
         bytes.Free();
-        MessageBoxW(g_hwnd, L"ファイルを読み込めませんでした。", kAppName, MB_OK | MB_ICONERROR);
+        MessageBoxW(g_hwnd, S_CANNOT_READ, kAppName, MB_OK | MB_ICONERROR);
         return false;
     }
     WBuf decoded, normalized;
@@ -326,7 +404,7 @@ bool LoadFile(const wchar_t* path) {
     decoded.Free();
     if (!ok) {
         normalized.Free();
-        MessageBoxW(g_hwnd, L"ファイルを読み込めませんでした。", kAppName, MB_OK | MB_ICONERROR);
+        MessageBoxW(g_hwnd, S_CANNOT_READ, kAppName, MB_OK | MB_ICONERROR);
         return false;
     }
     g_encoding = enc;
@@ -358,8 +436,8 @@ bool SaveToPath(const wchar_t* path) {
     text.Free();
     if (!encoded) {
         MessageBoxW(g_hwnd,
-                    L"Shift_JISで表せない文字が含まれているため保存できません。\n"
-                    L"「名前を付けて保存」でUTF-8のファイルとして保存してください。",
+                    S_SJIS_LINE1
+                    S_SJIS_LINE2,
                     kAppName, MB_OK | MB_ICONERROR);
         return false;
     }
@@ -367,7 +445,7 @@ bool SaveToPath(const wchar_t* path) {
                            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) {
         bytes.Free();
-        MessageBoxW(g_hwnd, L"ファイルに書き込めませんでした。", kAppName, MB_OK | MB_ICONERROR);
+        MessageBoxW(g_hwnd, S_CANNOT_WRITE, kAppName, MB_OK | MB_ICONERROR);
         return false;
     }
     DWORD written = 0;
@@ -376,7 +454,7 @@ bool SaveToPath(const wchar_t* path) {
     CloseHandle(h);
     bytes.Free();
     if (!ok) {
-        MessageBoxW(g_hwnd, L"ファイルに書き込めませんでした。", kAppName, MB_OK | MB_ICONERROR);
+        MessageBoxW(g_hwnd, S_CANNOT_WRITE, kAppName, MB_OK | MB_ICONERROR);
         return false;
     }
     lstrcpynW(g_path, path, MAX_PATH);
@@ -393,7 +471,7 @@ bool SaveFile(bool saveAs) {
     OPENFILENAMEW ofn{};
     ofn.lStructSize = sizeof(ofn);
     ofn.hwndOwner = g_hwnd;
-    ofn.lpstrFilter = L"テキストファイル (*.txt)\0*.txt\0すべてのファイル (*.*)\0*.*\0";
+    ofn.lpstrFilter = S_FILTER;
     ofn.lpstrFile = file;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
@@ -409,7 +487,7 @@ void OpenDialog() {
     OPENFILENAMEW ofn{};
     ofn.lStructSize = sizeof(ofn);
     ofn.hwndOwner = g_hwnd;
-    ofn.lpstrFilter = L"テキストファイル (*.txt)\0*.txt\0すべてのファイル (*.*)\0*.*\0";
+    ofn.lpstrFilter = S_FILTER;
     ofn.lpstrFile = file;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
@@ -484,7 +562,7 @@ bool FindNext(bool fromDialog) {
     }
     text.Free();
     if (found < 0) {
-        MessageBoxW(g_hwnd, L"見つかりませんでした。", kAppName, MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(g_hwnd, S_NOT_FOUND, kAppName, MB_OK | MB_ICONINFORMATION);
         return false;
     }
     SendMessageW(g_edit, EM_SETSEL, found, found + static_cast<long>(nlen));
@@ -524,7 +602,7 @@ void ReplaceAll() {
     text.Free();
     if (count == 0) {
         out.Free();
-        MessageBoxW(g_hwnd, L"見つかりませんでした。", kAppName, MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(g_hwnd, S_NOT_FOUND, kAppName, MB_OK | MB_ICONINFORMATION);
         return;
     }
     DWORD selStart = 0, selEnd = 0;
@@ -535,7 +613,7 @@ void ReplaceAll() {
     SendMessageW(g_edit, EM_SETMODIFY, TRUE, 0);
     SendMessageW(g_edit, EM_SETSEL, selStart, selStart);
     wchar_t buf[64];
-    wsprintfW(buf, L"%d 件置換しました。", static_cast<int>(count));
+    wsprintfW(buf, S_REPLACED, static_cast<int>(count));
     MessageBoxW(g_hwnd, buf, kAppName, MB_OK | MB_ICONINFORMATION);
     UpdateTitle();
     UpdateStatus();
@@ -606,38 +684,38 @@ void ApplyFont() {
 HMENU BuildMenu() {
     HMENU menu = CreateMenu();
     HMENU file = CreatePopupMenu();
-    AppendMenuW(file, MF_STRING, ID_FILE_NEW, L"新規(&N)\tCtrl+N");
-    AppendMenuW(file, MF_STRING, ID_FILE_OPEN, L"開く(&O)...\tCtrl+O");
-    AppendMenuW(file, MF_STRING, ID_FILE_SAVE, L"上書き保存(&S)\tCtrl+S");
-    AppendMenuW(file, MF_STRING, ID_FILE_SAVE_AS, L"名前を付けて保存(&A)...");
+    AppendMenuW(file, MF_STRING, ID_FILE_NEW, S_NEW);
+    AppendMenuW(file, MF_STRING, ID_FILE_OPEN, S_OPEN);
+    AppendMenuW(file, MF_STRING, ID_FILE_SAVE, S_SAVE);
+    AppendMenuW(file, MF_STRING, ID_FILE_SAVE_AS, S_SAVE_AS);
     AppendMenuW(file, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(file, MF_STRING, ID_FILE_EXIT, L"終了(&X)");
-    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(file), L"ファイル(&F)");
+    AppendMenuW(file, MF_STRING, ID_FILE_EXIT, S_EXIT);
+    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(file), S_FILE);
 
     HMENU edit = CreatePopupMenu();
-    AppendMenuW(edit, MF_STRING, ID_EDIT_UNDO, L"元に戻す(&U)\tCtrl+Z");
+    AppendMenuW(edit, MF_STRING, ID_EDIT_UNDO, S_UNDO);
     AppendMenuW(edit, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(edit, MF_STRING, ID_EDIT_CUT, L"切り取り(&T)\tCtrl+X");
-    AppendMenuW(edit, MF_STRING, ID_EDIT_COPY, L"コピー(&C)\tCtrl+C");
-    AppendMenuW(edit, MF_STRING, ID_EDIT_PASTE, L"貼り付け(&P)\tCtrl+V");
-    AppendMenuW(edit, MF_STRING, ID_EDIT_DELETE, L"削除(&L)\tDel");
+    AppendMenuW(edit, MF_STRING, ID_EDIT_CUT, S_CUT);
+    AppendMenuW(edit, MF_STRING, ID_EDIT_COPY, S_COPY);
+    AppendMenuW(edit, MF_STRING, ID_EDIT_PASTE, S_PASTE);
+    AppendMenuW(edit, MF_STRING, ID_EDIT_DELETE, S_DELETE);
     AppendMenuW(edit, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(edit, MF_STRING, ID_EDIT_FIND, L"検索(&F)...\tCtrl+F");
-    AppendMenuW(edit, MF_STRING, ID_EDIT_FIND_NEXT, L"次を検索(&N)\tF3");
-    AppendMenuW(edit, MF_STRING, ID_EDIT_REPLACE, L"置換(&R)...\tCtrl+H");
+    AppendMenuW(edit, MF_STRING, ID_EDIT_FIND, S_FIND);
+    AppendMenuW(edit, MF_STRING, ID_EDIT_FIND_NEXT, S_FIND_NEXT);
+    AppendMenuW(edit, MF_STRING, ID_EDIT_REPLACE, S_REPLACE);
     AppendMenuW(edit, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(edit, MF_STRING, ID_EDIT_SELECT_ALL, L"すべて選択(&A)\tCtrl+A");
-    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(edit), L"編集(&E)");
+    AppendMenuW(edit, MF_STRING, ID_EDIT_SELECT_ALL, S_SELECT_ALL);
+    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(edit), S_EDIT);
 
     HMENU format = CreatePopupMenu();
     AppendMenuW(format, MF_STRING | (g_wrap ? MF_CHECKED : MF_UNCHECKED),
-                ID_FORMAT_WRAP, L"右端で折り返す(&W)");
-    AppendMenuW(format, MF_STRING, ID_FORMAT_FONT, L"フォント(&F)...");
-    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(format), L"書式(&O)");
+                ID_FORMAT_WRAP, S_WRAP);
+    AppendMenuW(format, MF_STRING, ID_FORMAT_FONT, S_FONT);
+    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(format), S_FORMAT);
 
     HMENU help = CreatePopupMenu();
-    AppendMenuW(help, MF_STRING, ID_HELP_ABOUT, L"Bruskey について(&A)");
-    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(help), L"ヘルプ(&H)");
+    AppendMenuW(help, MF_STRING, ID_HELP_ABOUT, S_ABOUT_MENU);
+    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(help), S_HELP);
     return menu;
 }
 
@@ -728,9 +806,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.4\n\n素っ気ないテキストエディタ。\n"
-                                L"タブなし、セッション復元なし、AIなし。\n"
-                                L"開いて、書いて、保存する。それだけです。",
+                                L"Bruskey 0.2.5\n\n" S_ABOUT1
+                                S_ABOUT2
+                                S_ABOUT3,
                                 kAppName, MB_OK | MB_ICONINFORMATION);
                     break;
             }

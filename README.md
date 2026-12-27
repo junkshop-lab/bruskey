@@ -14,6 +14,8 @@ of that is the icon.
 - Find and replace, word wrap toggle, font choice
 - Drag and drop a file to open it
 - Settings kept to a minimum: font, word wrap, window placement
+- Two builds from one source: `Bruskey.exe` (English UI) and
+  `Bruskey-ja.exe` (Japanese UI). No language toggle; pick the one you like
 
 ## Build
 
@@ -43,5 +45,7 @@ Windows用の、素っ気ないテキストエディタ。最近のメモ帳は�
 - 検索・置換、折り返し切り替え、フォント選択
 - ファイルのドラッグ＆ドロップで開く
 - 設定は最小限（フォント、折り返し、ウィンドウ位置のみ）
+- ソースは1つで、英語版 `Bruskey.exe` と日本語版 `Bruskey-ja.exe` の
+  2種類をビルド。言語トグルはないので、好きな方を選んでください
 
 MITライセンス。自由に使ってください。無保証です。
