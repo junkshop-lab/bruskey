@@ -653,6 +653,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
         case WM_CREATE: {
             g_hwnd = hwnd;
+            HICON icon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
+            SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icon));
+            SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
             g_status = CreateWindowExW(0, STATUSCLASSNAMEW, nullptr,
                                        WS_CHILD | WS_VISIBLE | SBARS_SIZEGRIP,
                                        0, 0, 0, 0, hwnd, nullptr,
@@ -725,7 +728,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.1\n\n素っ気ないテキストエディタ。\n"
+                                L"Bruskey 0.2.2\n\n素っ気ないテキストエディタ。\n"
                                 L"タブなし、セッション復元なし、AIなし。\n"
                                 L"開いて、書いて、保存する。それだけです。",
                                 kAppName, MB_OK | MB_ICONINFORMATION);
@@ -766,6 +769,7 @@ int Run() {
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     wc.lpszClassName = kClassName;
     wc.hIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
+    wc.hIconSm = wc.hIcon;
     RegisterClassW(&wc);
 
     HWND hwnd = CreateWindowExW(0, kClassName, kAppName,
