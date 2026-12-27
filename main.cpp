@@ -725,7 +725,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.0\n\n素っ気ないテキストエディタ。\n"
+                                L"Bruskey 0.2.1\n\n素っ気ないテキストエディタ。\n"
                                 L"タブなし、セッション復元なし、AIなし。\n"
                                 L"開いて、書いて、保存する。それだけです。",
                                 kAppName, MB_OK | MB_ICONINFORMATION);
@@ -765,7 +765,7 @@ int Run() {
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     wc.lpszClassName = kClassName;
-    wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    wc.hIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
     RegisterClassW(&wc);
 
     HWND hwnd = CreateWindowExW(0, kClassName, kAppName,
