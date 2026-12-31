@@ -849,7 +849,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
                 case ID_HELP_ABOUT:
                     MessageBoxW(hwnd,
-                                L"Bruskey 0.2.8\n\n" S_ABOUT1
+                                L"Bruskey 0.2.9\n\n" S_ABOUT1
                                 S_ABOUT2
                                 S_ABOUT3,
                                 kAppName, MB_OK | MB_ICONINFORMATION);

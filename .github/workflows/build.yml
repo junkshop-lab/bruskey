@@ -16,13 +16,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Build Bruskey.exe (English) and Bruskey-ja.exe (Japanese)
-        run: rc /nologo bruskey.rc && cl /nologo /O1 /EHs-c- /GR- /GS- /Gy /std:c++17 /DUNICODE /D_UNICODE /utf-8 main.cpp bruskey.res /Fe:Bruskey.exe /link /SUBSYSTEM:WINDOWS /ENTRY:BruskeyEntry /NODEFAULTLIB /OPT:REF /OPT:ICF /FILEALIGN:512 kernel32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib shell32.lib advapi32.lib && cl /nologo /O1 /EHs-c- /GR- /GS- /Gy /std:c++17 /DUNICODE /D_UNICODE /DBRUSKEY_JA /utf-8 main.cpp bruskey.res /Fe:Bruskey-ja.exe /link /SUBSYSTEM:WINDOWS /ENTRY:BruskeyEntry /NODEFAULTLIB /OPT:REF /OPT:ICF /FILEALIGN:512 kernel32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib shell32.lib advapi32.lib
+        run: rc /nologo bruskey.rc && rc /nologo /d BRUSKEY_JA /fo bruskey-ja.res bruskey.rc && cl /nologo /O1 /EHs-c- /GR- /GS- /Gy /std:c++17 /DUNICODE /D_UNICODE /utf-8 main.cpp bruskey.res /Fe:Bruskey.exe /link /SUBSYSTEM:WINDOWS /ENTRY:BruskeyEntry /NODEFAULTLIB /OPT:REF /OPT:ICF /FILEALIGN:512 kernel32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib shell32.lib advapi32.lib && cl /nologo /O1 /EHs-c- /GR- /GS- /Gy /std:c++17 /DUNICODE /D_UNICODE /DBRUSKEY_JA /utf-8 main.cpp bruskey-ja.res /Fe:Bruskey-ja.exe /link /SUBSYSTEM:WINDOWS /ENTRY:BruskeyEntry /NODEFAULTLIB /OPT:REF /OPT:ICF /FILEALIGN:512 kernel32.lib user32.lib gdi32.lib comdlg32.lib comctl32.lib shell32.lib advapi32.lib
+      - name: Package ZIP
+        shell: pwsh
+        run: Compress-Archive -Path Bruskey.exe, Bruskey-ja.exe, LICENSE, README.md -DestinationPath "Bruskey-$env:GITHUB_REF_NAME.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: Bruskey
           path: |
             Bruskey.exe
             Bruskey-ja.exe
+            Bruskey-*.zip
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -30,4 +34,5 @@ jobs:
           files: |
             Bruskey.exe
             Bruskey-ja.exe
+            Bruskey-*.zip
           generate_release_notes: true

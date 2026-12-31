@@ -16,6 +16,9 @@ of that is the icon.
 - Settings kept to a minimum: font, word wrap, window placement
 - Two builds from one source: `Bruskey.exe` (English UI) and
   `Bruskey-ja.exe` (Japanese UI). No language toggle; pick the one you like
+- Releases also include a ZIP containing both builds. If your security
+  software deletes the bare executable on download, take the ZIP instead
+  and extract it where you keep Bruskey
 
 ## Build
 
@@ -48,5 +51,8 @@ Windows用の、素っ気ないテキストエディタ。最近のメモ帳は�
 - 設定は最小限（フォント、折り返し、ウィンドウ位置のみ）
 - ソースは1つで、英語版 `Bruskey.exe` と日本語版 `Bruskey-ja.exe` の
   2種類をビルド。言語トグルはないので、好きな方を選んでください
+- リリースには両方入りのZIPも付けます。セキュリティソフトが単体の
+  exeをダウンロード時に削除する場合は、ZIPの方を落として、Bruskeyの
+  置き場で展開してください
 
 MITライセンス。自由に使ってください。無保証です。
